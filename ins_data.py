@@ -1,9 +1,6 @@
 import numpy as np
 import pandas as pd
-'''TO DO:
-    refactor into functions
-    matplotlib
-'''
+
 #import tables from local source
 contracts = pd.read_csv(r"C:\Users\kalen\OneDrive\Desktop\portfolio\synth_ins data\contracts_clean.csv")
 vehicles = pd.read_csv(r"C:\Users\kalen\OneDrive\Desktop\portfolio\synth_ins data\vehicles_clean.csv")
