@@ -1,0 +1,30 @@
+CREATE OR REPLACE TABLE `aqueous-heading-494018-m7.insurance_project.contracts_clean` AS
+SELECT
+  * EXCEPT(city_postal, gender, gender_clean, annual_premium, start_date, end_date),
+  SPLIT(city_postal, '_')[OFFSET(0)] AS city,
+  CAST(SPLIT(city_postal, '_')[OFFSET(1)] AS INT64) AS zip_code,
+  COALESCE(
+    SAFE.PARSE_DATE('%Y-%m-%d', start_date),
+    SAFE.PARSE_DATE('%Y/%m/%d', start_date),
+    SAFE.PARSE_DATE('%m-%d-%Y', start_date),
+    SAFE.PARSE_DATE('%m/%d/%Y', start_date),
+    SAFE.PARSE_DATE('%d-%m-%Y', start_date),
+    SAFE.PARSE_DATE('%d/%m/%Y', start_date)
+  ) AS inception_date_clean,
+  COALESCE(
+    SAFE.PARSE_DATE('%Y-%m-%d', end_date),
+    SAFE.PARSE_DATE('%Y/%m/%d', end_date),
+    SAFE.PARSE_DATE('%m-%d-%Y', end_date),
+    SAFE.PARSE_DATE('%m/%d/%Y', end_date),
+    SAFE.PARSE_DATE('%d-%m-%Y', end_date),
+    SAFE.PARSE_DATE('%d/%m/%Y', end_date)
+  ) AS end_date_clean,
+  CASE
+    WHEN LOWER(gender) = 'm' THEN 'Male'
+    WHEN LOWER(gender) = 'male' THEN 'Male'
+    WHEN LOWER(gender) = 'f' THEN 'Female'
+    WHEN LOWER(gender) = 'female' THEN 'Female'
+    ELSE NULL
+  END AS gender_clean,
+  CAST(NULLIF(REGEXP_REPLACE(annual_premium, r'[^0-9.]', ''), '') AS FLOAT64) AS annual_premium_clean
+FROM `aqueous-heading-494018-m7.insurance_project.contracts`
