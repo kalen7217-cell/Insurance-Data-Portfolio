@@ -1,0 +1,6 @@
+CREATE TABLE `aqueous-heading-494018-m7.insurance_project.vehicles_clean` AS
+SELECT 
+  * EXCEPT(year, current_value),
+  CAST(year AS INT64) AS year_clean,
+  CAST(REGEXP_REPLACE(current_value, r'[^0-9]', '') AS FLOAT64) current_value_clean
+FROM `aqueous-heading-494018-m7.insurance_project.vehicles`
